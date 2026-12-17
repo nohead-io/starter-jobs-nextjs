@@ -167,9 +167,8 @@ export function JobSearch({ jobs, search }: { jobs: BoardJob[]; search: Search }
   preconnect(SEARCH_URL, { crossOrigin: "anonymous" })
 
   // A search nobody sees, made once as the visitor reaches for search (the
-  // search box, the filters): the browser's CORS check and the facet counts
-  // instant-meilisearch fetches before its first search happen then, so the
-  // visitor's first search takes one round trip instead of three.
+  // search box, the filters): the browser's CORS check happens then, so the
+  // visitor's first search takes one round trip instead of two.
   const warmed = useRef(false)
   const warmUp = () => {
     if (warmed.current) return
