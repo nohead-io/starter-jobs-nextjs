@@ -185,11 +185,7 @@ export function JobSearch({ jobs, search }: { jobs: BoardJob[]; search: Search }
     // and doesn't search until the visitor does. Until then the board shows the
     // site's own jobs, which already are what an empty search would find.
     <InstantSearchSSRProvider initialResults={{}}>
-      <InstantSearch
-        searchClient={searchClient}
-        indexName={indexName}
-        future={{ preserveSharedStateOnUnmount: true }}
-      >
+      <InstantSearch searchClient={searchClient} indexName={indexName}>
         <Configure filters={search.filter} hitsPerPage={HITS_PER_PAGE} />
         {facets.map(({ attribute }) => (
           <Facet key={attribute} attribute={attribute} />
@@ -280,7 +276,8 @@ function Board({ jobs, onIntent }: { jobs: BoardJob[]; onIntent: () => void }) {
       status !== "error" &&
       results &&
       !results.__isArtificial &&
-      (results.query.trim() !== "" || results.getRefinements().length > 0)
+      (results.query.trim() !== "" ||
+        Object.values(results._state.disjunctiveFacetsRefinements).some((values) => values.length > 0))
     if (!searched) return own
     return {
       searched,
