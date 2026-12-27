@@ -34,6 +34,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import type { BoardJob, JobRow, Search } from "@/lib/content"
 import { countOf, newestFirst } from "@/lib/format"
+import type { CompaniesData, JobsData } from "@/nohead-types"
 
 /** How many jobs search returns at a time: the first page, then each Show more. */
 const HITS_PER_PAGE = 100
@@ -94,18 +95,11 @@ function searchOf({ query, refinementList }: Partial<Chosen>) {
 
 /** A job as public search returns it: what its row shows, with the company's name and logo from the hit itself. */
 type JobHit = SearchHit<
-  {
-    slug: string
-    title: string
-    type: string
-    workplace: string
-    location: string
-    salary_min: number
-    salary_max: number
-    salary_currency: string
-    posted_on: number // Unix seconds, as search has dates
-  },
-  { company: ExpandedRecord<{ name: string; logo: ExpandedAsset }> | null }
+  Pick<
+    JobsData<string>,
+    "slug" | "title" | "type" | "workplace" | "location" | "salary_min" | "salary_max" | "salary_currency"
+  > & { posted_on: number }, // Unix seconds, as search has dates
+  { company: ExpandedRecord<Pick<CompaniesData, "name"> & { logo: ExpandedAsset }> | null }
 >
 
 function rowOf({ data, expanded }: JobHit): JobRow | undefined {

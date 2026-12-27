@@ -12,6 +12,7 @@
 import "server-only"
 import { Nohead, type Asset } from "@nohead/sdk"
 import { cacheLife, cacheTag } from "next/cache"
+import type { CategoriesData, CompaniesData, JobsData } from "@/nohead-types"
 import { newestFirst } from "./format"
 
 export interface Company {
@@ -106,7 +107,7 @@ export async function getCategories(): Promise<Category[]> {
   "use cache"
   cacheAsContent()
   const records = await Array.fromAsync(
-    nohead.records.list<Omit<Category, "id">>("categories", { limit: 100, sort: "order" })
+    nohead.records.list<CategoriesData>("categories", { limit: 100, sort: "order" })
   )
   return records.map(({ id, data: { slug, name, description } }) => ({ id, slug, name, description }))
 }
@@ -118,7 +119,7 @@ export async function getCompanies(): Promise<Company[]> {
   const records = await Array.fromAsync(
     // The second type is what expand embeds: a deleted asset expands to null,
     // while the company still names it.
-    nohead.records.list<Omit<Company, "id" | "logo">, { logo: Asset | null }>("companies", {
+    nohead.records.list<CompaniesData, { logo: Asset | null }>("companies", {
       limit: 100,
       expand: ["logo"],
     })
@@ -135,23 +136,6 @@ export async function getCompanies(): Promise<Company[]> {
     .sort((a, b) => a.name.localeCompare(b.name))
 }
 
-interface JobData {
-  title: string
-  slug: string
-  company: string
-  category: string
-  type: string
-  workplace: string
-  location: string
-  salary_min: number
-  salary_max: number
-  salary_currency: string
-  posted_on: string
-  closes_on: string
-  summary: string
-  description: string
-}
-
 /** The open jobs (closing today or later), newest first. */
 export async function getJobs(): Promise<Job[]> {
   "use cache"
@@ -160,7 +144,7 @@ export async function getJobs(): Promise<Job[]> {
     getCategories(),
     getCompanies(),
     Array.fromAsync(
-      nohead.records.list<JobData>("jobs", {
+      nohead.records.list<JobsData<string>>("jobs", {
         limit: 100,
         filter: { closes_on: { gte: "today" } },
         sort: "-posted_on",

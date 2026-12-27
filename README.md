@@ -33,6 +33,8 @@ pnpm nohead schema push   # change it
 
 `pnpm nohead schema pull` writes the project's model back to the file, after a change made in the web app.
 
+`pnpm nohead schema types` writes a TypeScript interface for each collection from the file, to [`nohead-types.d.ts`](nohead-types.d.ts), which types what the site reads ([Typed record data](https://docs.nohead.io/sdks/typescript#typed-record-data)). Run it after changing the model: CI fails while the two differ.
+
 ## The demo content
 
 [`scripts/seed.ts`](scripts/seed.ts) uploads the demo content in `seed/` to a project and publishes it: the categories, the companies with their logos, and the jobs. Push the schema first, then run it with an API key that has the `records:read`, `records:write` and `assets:write` scopes:
