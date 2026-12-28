@@ -25,6 +25,8 @@ jobs:
           node-version-file: .node-version
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # The types come from nohead.schema.yaml: after changing it, run `pnpm nohead schema types`.
+      - run: pnpm nohead schema types && git diff --exit-code nohead-types.d.ts
       - run: pnpm lint
       - run: pnpm check
       - run: pnpm format:check

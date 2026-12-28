@@ -1,6 +1,7 @@
 # Seed content and generated files keep their own shape.
 seed/
 pnpm-lock.yaml
+nohead-types.d.ts
 .next/
 next-env.d.ts
 *.md
