@@ -1,3 +1,4 @@
+import { JobList } from "@/components/job-list"
 import { JobSearch } from "@/components/job-search"
 import { boardJobOf, getCompanies, getJobs, getSearch } from "@/lib/content"
 import { countOf } from "@/lib/format"
@@ -19,8 +20,8 @@ export default async function Home() {
       </section>
 
       <div className="mt-7">
-        {/* Every open job, rendered here first; Nohead's public search takes over in the browser. */}
-        <JobSearch jobs={jobs.map(boardJobOf)} search={search} />
+        {/* Every open job, rendered here first; with a search token, Nohead's public search takes over in the browser. */}
+        {search ? <JobSearch jobs={jobs.map(boardJobOf)} search={search} /> : <JobList jobs={jobs} />}
       </div>
     </>
   )

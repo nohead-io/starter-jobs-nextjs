@@ -14,9 +14,10 @@ const employmentTypes: Record<string, string> = {
  * and drops a job after its closing date (validThrough).
  * https://developers.google.com/search/docs/appearance/structured-data/job-posting
  * Typed by schema-dts, schema.org's types for TypeScript: a misspelt property
- * fails the type check, not Google's.
+ * fails the type check, not Google's. `applyHere` is whether the job's page has
+ * the application form.
  */
-export function jobPostingOf(job: Job): WithContext<JobPosting> {
+export function jobPostingOf(job: Job, applyHere: boolean): WithContext<JobPosting> {
   const remote = job.workplace === "Remote"
   return {
     "@context": "https://schema.org",
@@ -62,6 +63,6 @@ export function jobPostingOf(job: Job): WithContext<JobPosting> {
       },
     },
     // Applying takes one form, on the job's own page.
-    directApply: true,
+    directApply: applyHere,
   }
 }

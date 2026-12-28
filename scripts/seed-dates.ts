@@ -3,15 +3,20 @@
 // and recent, as long as you keep them. Run it with a key that can read and
 // write records (records:read, records:write):
 //
-//   NOHEAD_API_KEY=... pnpm seed:dates
+//   NOHEAD_SEED_KEY=... pnpm seed:dates
 //
 // Each job it moves is a published edit, so the site's webhook refreshes it.
 // On a day the newest job was already posted, it changes nothing.
 import { Nohead } from "@nohead/sdk"
 import { movedForward } from "./dates.ts"
 
-// The SDK reads NOHEAD_API_KEY (and NOHEAD_API_URL) itself.
-const nohead = new Nohead()
+// A key of its own, never the site's: NOHEAD_API_KEY can't write.
+const apiKey = process.env.NOHEAD_SEED_KEY
+if (!apiKey)
+  throw new Error(
+    "NOHEAD_SEED_KEY isn't set: create the key described in the README, under “The demo content”."
+  )
+const nohead = new Nohead({ apiKey })
 
 const jobs = await Array.fromAsync(
   nohead.records.list<{ posted_on: string; closes_on: string }>("jobs", {

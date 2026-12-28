@@ -37,39 +37,43 @@ pnpm nohead schema push   # change it
 
 ## The demo content
 
-[`scripts/seed.ts`](scripts/seed.ts) uploads the demo content in `seed/` to a project and publishes it: the categories, the companies with their logos, and the jobs. Push the schema first, then run it with an API key that has the `records:read`, `records:write` and `assets:write` scopes:
+[`scripts/seed.ts`](scripts/seed.ts) uploads the demo content in `seed/` to a project and publishes it: the categories, the companies with their logos, and the jobs. Push the schema first, then run it with a key of its own that can write: under **API keys**, create one with **Published records only** off and the **Read records**, **Write and publish records** and **Upload assets** scopes.
 
 ```bash
-NOHEAD_API_KEY=... pnpm seed
+NOHEAD_SEED_KEY=nohead_sk_... pnpm seed
 ```
+
+Revoke the key when you're done: the site doesn't use it.
 
 It creates what's missing and leaves what's already there alone, matched by slug, so running it again is safe. The jobs' dates move forward together, so the newest was posted the day you seed.
 
-To keep the demo jobs open later on, `pnpm seed:dates` moves the published jobs' dates forward the same way, with a key that has the `records:read` and `records:write` scopes. Each job it moves is a published edit, so the webhook refreshes the site.
+To keep the demo jobs open later on, `pnpm seed:dates` moves the published jobs' dates forward the same way. It reads `NOHEAD_SEED_KEY` too, and needs only the **Read records** and **Write and publish records** scopes. Each job it moves is a published edit, so the webhook refreshes the site.
 
 ## Keys
 
-The site needs these from your Nohead project, set in `.env.local` (copy [`.env.example`](.env.example)):
-
-- **`NOHEAD_API_KEY`**, an API key of its own: in the web app, under **API keys**, create one with **Published records only** on and the **Read records**, **Read assets** and **Read schema** scopes. The build needs it: every page is prerendered from the project's content, and the jobs' search index name is read with it.
-- **`NOHEAD_SEARCH_TOKEN`**, a search token for the home page's search: create one on the project's **Search tokens** page. It is public: it goes in the page, and finds only the published jobs.
-- **`NOHEAD_FORM_KEY`**, a second API key, for the forms: with only the **Write records** and **Upload assets** scopes, and **Published records only** off (such a key can't write). It can't read anything, and the server actions pick the fields they set, so a visitor can only send an application or post a job. What they send stays unpublished: the site's own key and the search token can't see it, while your team reads it in the web app.
+The site needs one key from your Nohead project. In the web app, under **API keys**, choose **New API key**, name it, tick **Read schema** and leave the rest as it is. Set it in `.env.local` (copy [`.env.example`](.env.example)):
 
 ```bash
 NOHEAD_API_KEY=nohead_pk_...
-NOHEAD_SEARCH_TOKEN=eyJ...
-NOHEAD_FORM_KEY=nohead_sk_...
 ```
 
-`NOHEAD_WEBHOOK_SECRET` comes from the webhook that refreshes the site ([below](#refreshing-when-content-is-published)).
+It can only read, and only what's published. The build needs it: every page is prerendered from the project's content.
+
+The rest is optional. Add each one when you want what it's for:
+
+- **Search and filters:** a search token, `NOHEAD_SEARCH_TOKEN`, from the project's **Search tokens** page. It is public: it goes in the page, and finds only the published jobs. Without it, the home page lists every open job.
+- **Applications and posted jobs:** a second API key, `NOHEAD_FORM_KEY`, with **Published records only** off and only the **Write and publish records** and **Upload assets** scopes. Without it, the site leaves both forms out.
+- **Edits that show at once:** `NOHEAD_WEBHOOK_SECRET`, from the webhook that refreshes the site ([below](#refreshing-when-content-is-published)).
+
+The forms have a key of their own so that the site's can stay read-only. The form key can't read anything, but it can change and publish any record, so keep it on the server. The server actions pick the fields they set, so a visitor can only send an application or post a job. What they send stays unpublished: the site's key and the search token can't see it, while your team reads it in the web app.
 
 Keeping bots out of the forms takes no key: a hidden field keeps out the simplest bots, and on Vercel, BotID checks the visitor's browser too ([below](#deploying-to-vercel)). The forms have no rate limit of their own: on a busy board, add one in front of them, such as your host's firewall rules.
 
 ## Deploying to Vercel
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fnohead-io%2Fstarter-jobs-nextjs&env=NOHEAD_API_KEY%2CNOHEAD_SEARCH_TOKEN%2CNOHEAD_FORM_KEY&envDescription=The%20site%20key%2C%20search%20token%20and%20form%20key%20from%20your%20Nohead%20project&envLink=https%3A%2F%2Fgithub.com%2Fnohead-io%2Fstarter-jobs-nextjs%23keys)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fnohead-io%2Fstarter-jobs-nextjs&env=NOHEAD_API_KEY&envDescription=A%20published-only%20Nohead%20API%20key%20with%20records%3Aread%2C%20assets%3Aread%20and%20schema%3Aread&envLink=https%3A%2F%2Fgithub.com%2Fnohead-io%2Fstarter-jobs-nextjs%23keys)
 
-Push the schema and seed the project first ([above](#the-content-model)). The button copies this repository to your GitHub account and creates a Vercel project for it, asking for the [keys](#keys). The feeds, the sitemap and the share images use the project's production domain; `SITE_URL` sets another.
+Push the schema and seed the project first ([above](#the-content-model)). The button copies this repository to your GitHub account and creates a Vercel project for it, asking for the site's [key](#keys). To add search and the forms, set theirs in the project's **Settings → Environment Variables**, then redeploy. The feeds, the sitemap and the share images use the project's production domain; `SITE_URL` sets another.
 
 On Vercel, [BotID](https://vercel.com/docs/botid) checks the forms too ([`lib/bot-checks.ts`](lib/bot-checks.ts)), with nothing to set up: its Basic mode, free on every plan, stops simpler bots, and on the Pro plan its Deep Analysis, turned on in the project's **Firewall** settings, stops bots that drive a real browser.
 
