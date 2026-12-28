@@ -209,13 +209,14 @@ export interface Search {
  * page), the jobs' search index name (read with the site's key, which needs
  * the schema:read scope too), and a filter for the jobs the site lists: still
  * open, by the same day as the rest of the site, with a published
- * company and category.
+ * company and category. Null without a search token: the home page then lists
+ * the jobs with no search.
  */
-export async function getSearch(): Promise<Search> {
+export async function getSearch(): Promise<Search | null> {
   "use cache"
   cacheAsContent()
   const token = process.env.NOHEAD_SEARCH_TOKEN
-  if (!token) throw new Error("NOHEAD_SEARCH_TOKEN isn't set: create a search token in the Nohead web app.")
+  if (!token) return null
   const { index } = await nohead.collections.searchIndex.get("jobs")
   // Dates are Unix seconds in search: today's, at midnight UTC.
   const today = Math.floor(Date.now() / 86_400_000) * 86_400

@@ -3,6 +3,12 @@ import "server-only"
 import { Nohead } from "@nohead/sdk"
 
 /**
+ * Whether the site has its forms: without NOHEAD_FORM_KEY, it leaves out the
+ * applications and the page that posts a job.
+ */
+export const hasForms = () => Boolean(process.env.NOHEAD_FORM_KEY)
+
+/**
  * Nohead with the forms' own key, NOHEAD_FORM_KEY (only the records:write
  * and assets:write scopes), which stays on the server; or null when it isn't
  * set, which the server's log then says. Without it the SDK would fall back

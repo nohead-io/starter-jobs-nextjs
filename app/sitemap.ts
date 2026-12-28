@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next"
 import { getCategories, getCompanies, getJobs } from "@/lib/content"
+import { hasForms } from "@/lib/form-key"
 import { siteUrl } from "@/lib/site"
 
 /**
@@ -14,7 +15,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: url("/") },
     { url: url("/companies") },
     { url: url("/about") },
-    { url: url("/post") },
+    ...(hasForms() ? [{ url: url("/post") }] : []),
     ...jobs.map((job) => ({ url: url(`/jobs/${job.slug}`), lastModified: job.postedOn })),
     ...companies.map((company) => ({ url: url(`/companies/${company.slug}`) })),
     ...categories.map((category) => ({ url: url(`/categories/${category.slug}`) })),

@@ -1,8 +1,10 @@
 import { Info } from "lucide-react"
 import type { Metadata } from "next"
+import { notFound } from "next/navigation"
 import { PostJobForm } from "@/components/post-job-form"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { getCategories, getCompanies, getJobChoices } from "@/lib/content"
+import { hasForms } from "@/lib/form-key"
 import { post } from "./actions"
 
 export const metadata: Metadata = {
@@ -11,6 +13,7 @@ export const metadata: Metadata = {
 }
 
 export default async function PostPage() {
+  if (!hasForms()) notFound()
   const [companies, categories, choices] = await Promise.all([
     getCompanies(),
     getCategories(),

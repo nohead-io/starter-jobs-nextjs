@@ -7,6 +7,7 @@ import { CompanyLogo } from "@/components/company-logo"
 import { JobTabs } from "@/components/job-tabs"
 import { buttonVariants } from "@/components/ui/button"
 import { getJob, getJobs } from "@/lib/content"
+import { hasForms } from "@/lib/form-key"
 import { paramsOf } from "@/lib/static-params"
 import { dateOf, placeOf, salaryOf } from "@/lib/format"
 import { jobPostingOf } from "@/lib/job-posting"
@@ -25,6 +26,14 @@ export default async function JobPage({ params }: PageProps<"/jobs/[slug]">) {
   const job = await getJob((await params).slug)
   if (!job) notFound()
   const { company } = job
+  // Without the forms' key, the page is the job alone.
+  const applyHere = hasForms()
+  const description = (
+    <div
+      className="prose prose-neutral dark:prose-invert prose-headings:tracking-tight prose-h2:text-xl max-w-none"
+      dangerouslySetInnerHTML={{ __html: job.description }}
+    />
+  )
   // Figures set in tabular numbers; words not, which would space out their commas.
   const facts: [string, string, boolean][] = [
     ["Salary", `${salaryOf(job.salary)} a year`, true],
@@ -38,7 +47,9 @@ export default async function JobPage({ params }: PageProps<"/jobs/[slug]">) {
       <script
         type="application/ld+json"
         // Escaped, so no text in the job can close the script.
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jobPostingOf(job)).replace(/</g, "\\u003c") }}
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(jobPostingOf(job, applyHere)).replace(/</g, "\\u003c"),
+        }}
       />
       <header className="md:col-span-2">
         <Link href={`/companies/${company.slug}`} className="group inline-flex items-center gap-3">
@@ -55,11 +66,13 @@ export default async function JobPage({ params }: PageProps<"/jobs/[slug]">) {
         {/* Stays in view as the description scrolls, in windows tall enough for all of it. */}
         <div className="md:top-8 md:[@media(min-height:36rem)]:sticky">
           {/* On phones the tabs, the form's among them, come just before the sidebar. */}
-          <div className="hidden md:block">
-            <a href="#apply" className={buttonVariants({ size: "lg", className: "mb-6 h-10 w-full" })}>
-              Apply for this job
-            </a>
-          </div>
+          {applyHere && (
+            <div className="hidden md:block">
+              <a href="#apply" className={buttonVariants({ size: "lg", className: "mb-6 h-10 w-full" })}>
+                Apply for this job
+              </a>
+            </div>
+          )}
           <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2.5 border-t pt-5 text-sm">
             {facts.map(([term, value, figures]) => (
               <div key={term} className="contents">
@@ -106,16 +119,15 @@ export default async function JobPage({ params }: PageProps<"/jobs/[slug]">) {
         </div>
       </aside>
 
-      <JobTabs
-        className="min-w-0 md:col-start-1 lg:max-w-2xl"
-        description={
-          <div
-            className="prose prose-neutral dark:prose-invert prose-headings:tracking-tight prose-h2:text-xl max-w-none"
-            dangerouslySetInnerHTML={{ __html: job.description }}
-          />
-        }
-        apply={<ApplyForm action={apply.bind(null, job.slug)} company={company.name} />}
-      />
+      {applyHere ? (
+        <JobTabs
+          className="min-w-0 md:col-start-1 lg:max-w-2xl"
+          description={description}
+          apply={<ApplyForm action={apply.bind(null, job.slug)} company={company.name} />}
+        />
+      ) : (
+        <div className="min-w-0 md:col-start-1 lg:max-w-2xl">{description}</div>
+      )}
     </div>
   )
 }

@@ -3,6 +3,7 @@ import { Rss } from "lucide-react"
 import { Schibsted_Grotesk } from "next/font/google"
 import { MadeUp } from "@/components/made-up"
 import { SiteHeader } from "@/components/site-header"
+import { hasForms } from "@/lib/form-key"
 import { siteUrl } from "@/lib/site"
 import "./globals.css"
 
@@ -26,7 +27,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className={`${sans.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
         <div className="airmail h-1.5" aria-hidden="true" />
-        <SiteHeader />
+        <SiteHeader posting={hasForms()} />
         <main className="mx-auto w-full max-w-5xl flex-1 px-4 pt-8 pb-20 sm:px-6 sm:pt-12">{children}</main>
         <MadeUp />
         <footer>

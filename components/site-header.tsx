@@ -7,16 +7,19 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { Suspense, useEffect, useRef, useState } from "react"
 
-const links: { href: Route; label: string }[] = [
+type SiteLink = { href: Route; label: string }
+
+const links: SiteLink[] = [
   { href: "/about", label: "About" },
   { href: "/companies", label: "Companies" },
-  { href: "/post", label: "Post a job" },
 ]
+const postLink: SiteLink = { href: "/post", label: "Post a job" }
 
 /**
  * The site's name and its links: in a row from tablets up, and on phones
  * behind a menu button, opening below the bar. The page the visitor is on
- * is marked, for screen readers too (aria-current).
+ * is marked, for screen readers too (aria-current). `posting` is whether
+ * visitors can post jobs (lib/form-key.ts).
  *
  * The page's path is read inside <Suspense>: Next.js prerenders each route
  * with a param it doesn't know yet (a job published since the build, say) as
@@ -24,19 +27,20 @@ const links: { href: Route; label: string }[] = [
  * changes. There the header shows with no link marked, until the browser has
  * the path.
  */
-export function SiteHeader() {
+export function SiteHeader({ posting }: { posting: boolean }) {
+  const shown = posting ? [...links, postLink] : links
   return (
-    <Suspense fallback={<Header pathname="" />}>
-      <HeaderOnPage />
+    <Suspense fallback={<Header pathname="" links={shown} />}>
+      <HeaderOnPage links={shown} />
     </Suspense>
   )
 }
 
-function HeaderOnPage() {
-  return <Header pathname={usePathname()} />
+function HeaderOnPage({ links }: { links: SiteLink[] }) {
+  return <Header pathname={usePathname()} links={links} />
 }
 
-function Header({ pathname }: { pathname: string }) {
+function Header({ pathname, links }: { pathname: string; links: SiteLink[] }) {
   // The page the menu was opened on: it's closed on any other, so it closes
   // once a link in it has taken the visitor to another page.
   const [openOn, setOpenOn] = useState<string | null>(null)
